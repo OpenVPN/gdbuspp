@@ -104,7 +104,7 @@ class ProxyOpts : protected Tests::Utils::OptionParser
     bool verbose = false;
 };
 
-
+namespace {
 
 /**
  *  Extract a list of well-known bus names which can be activated by
@@ -129,12 +129,11 @@ std::vector<std::string> raw_ListActivatableNames(DBus::Connection::Ptr &conn)
     if (r)
     {
         auto ret = glib2::Value::ExtractVector<std::string>(r);
-        ret.erase(std::remove_if(ret.begin(),
-                                 ret.end(),
-                                 [](const std::string &v)
-                                 {
-                                     return v == "org.freedesktop.DBus";
-                                 }));
+        std::erase_if(ret,
+                      [](const std::string &v)
+                      {
+                          return v == "org.freedesktop.DBus";
+                      });
 
         auto rd = std::random_device{};
         auto rng = std::default_random_engine{rd()};
@@ -143,6 +142,8 @@ std::vector<std::string> raw_ListActivatableNames(DBus::Connection::Ptr &conn)
     }
     return {};
 }
+
+} // namespace
 
 
 int test_proxy_utils(int argc, char **argv)
